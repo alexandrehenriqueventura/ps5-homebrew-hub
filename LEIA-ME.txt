@@ -1,0 +1,65 @@
+============================================================
+PS5 HOMEBREW HUB — GUIA RÁPIDO PARA WINDOWS
+============================================================
+
+O que você precisa manter junto (na mesma pasta):
+1. PS5 Homebrew Hub — Central de Serviços.html  (Painel web)
+2. ps5-hub-sync.ps1                              (Baixador/atualizador automático)
+
+------------------------------------------------------------
+PARTE 1: USANDO O PAINEL (PS5 Homebrew Hub)
+------------------------------------------------------------
+1. Dê um duplo clique no arquivo:
+   "PS5 Homebrew Hub — Central de Serviços.html"
+   Ele abrirá direto no seu navegador (Chrome, Edge, etc.) e
+   funciona mesmo sem internet.
+
+2. No topo da tela, informe o IP do seu PS5 na rede local
+   (ex: 192.168.1.100) e clique em "Salvar".
+   - Você pode cadastrar vários consoles clicando em "+ Perfis".
+
+3. Clique em "Testar Serviços Web" para verificar se os painéis
+   do PS5 estão acessíveis:
+   - Prospero Manager (:7070)
+   - nexHEN Web Server (:8080)
+   - Payload Manager (:8084)
+   - ShadowMountPlus (:10101)
+
+4. Se precisar das portas avançadas (FTP, ELF Loader, Kernel Log,
+   Shell, GDB) ou dos comandos prontos para PowerShell:
+   - Clique em "Mostrar Serviços" ou "Mostrar Comandos".
+
+5. Para checar novidades no GitHub direto pelo navegador:
+   - Clique em "Verificar Atualizações" na seção
+     "Atualizações dos Pacotes (GitHub)".
+
+------------------------------------------------------------
+PARTE 2: BAIXAR E ATUALIZAR PACOTES NA PASTA DOWNLOADS
+------------------------------------------------------------
+O script "ps5-hub-sync.ps1" cria automaticamente a pasta:
+  Downloads\PS5-Homebrew\
+
+Dentro dela, ele cria uma subpasta para cada ferramenta
+(ProsperoMgr, kstuff-ng, kstuff, nexHEN, PayloadManager e
+ShadowMountPlus), compara as versões locais com o GitHub e
+baixa apenas o que estiver faltando ou desatualizado.
+
+Como executar no Windows (precisa de internet):
+
+OPÇÃO A (mais simples):
+1. Clique com o botão direito em "ps5-hub-sync.ps1".
+2. Escolha "Executar com o PowerShell".
+3. Se o Windows pedir confirmação da política de execução,
+   digite S e pressione Enter.
+
+OPÇÃO B (caso o Windows bloqueie a Opção A):
+1. Abra a pasta onde você salvou os arquivos.
+2. Clique na barra de endereço da pasta, digite powershell
+   e pressione Enter.
+3. Cole o comando abaixo e pressione Enter:
+
+   powershell -ExecutionPolicy Bypass -File ".\ps5-hub-sync.ps1"
+
+4. Ao terminar, o script mostrará o resumo ("EM DIA" ou
+   "ATUALIZAR") e os arquivos estarão em Downloads\PS5-Homebrew\.
+============================================================

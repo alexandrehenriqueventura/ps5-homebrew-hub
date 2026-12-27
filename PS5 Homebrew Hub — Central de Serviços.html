@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS5 Homebrew Hub — Central de Serviços</title>
+  <style>
+    *, ::before, ::after {
+      box-sizing: border-box;
+      border-width: 0;
+      border-style: solid;
+      border-color: #1e293b;
+    }
+    html {
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      line-height: inherit;
+    }
+    h1, h2, h3, p, pre {
+      margin: 0;
+    }
+    button, input, select {
+      font-family: inherit;
+      font-size: 100%;
+      font-weight: inherit;
+      line-height: inherit;
+      color: inherit;
+      margin: 0;
+      padding: 0;
+    }
+    button, select {
+      text-transform: none;
+    }
+    button {
+      background-color: transparent;
+      background-image: none;
+    }
+    a {
+      color: inherit;
+      text-decoration: inherit;
+    }
+    code, pre {
+      font-family: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    svg {
+      display: block;
+      vertical-align: middle;
+    }
+
+    /* Scrollbar e animações */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #26334d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #36496e; }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(19, 28, 46, 0.92) 0%, rgba(15, 22, 35, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.32);
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.22s ease-out forwards;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulse {
+      50% { opacity: 0.5; }
+    }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Utilitários de layout */
+    .hidden { display: none; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-start { align-items: flex-start; }
+    .items-center { align-items: center; }
+    .items-end { align-items: flex-end; }
+    .items-stretch { align-items: stretch; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+    .fixed { position: fixed; }
+    .inset-0 { inset: 0px; }
+    .bottom-5 { bottom: 1.25rem; }
+    .right-5 { right: 1.25rem; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+    .overflow-x-auto { overflow-x: auto; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+
+    /* Dimensões e espaçamentos */
+    .min-h-screen { min-height: 100vh; }
+    .min-w-0 { min-width: 0px; }
+    .max-w-7xl { max-width: 80rem; }
+    .max-w-md { max-width: 28rem; }
+    .w-full { width: 100%; }
+    .w-11 { width: 2.75rem; }
+    .h-11 { height: 2.75rem; }
+    .w-6 { width: 1.5rem; }
+    .h-6 { height: 1.5rem; }
+    .w-5 { width: 1.25rem; }
+    .h-5 { height: 1.25rem; }
+    .w-4 { width: 1rem; }
+    .h-4 { height: 1rem; }
+    .w-3\.5 { width: 0.875rem; }
+    .h-3\.5 { height: 0.875rem; }
+    .w-2 { width: 0.5rem; }
+    .h-2 { height: 0.5rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    .p-1 { padding: 0.25rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-5 { padding-top: 1.25rem; }
+    .pb-4 { padding-bottom: 1rem; }
+
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-5 { margin-top: 1.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-3\.5 { gap: 0.875rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-5 { gap: 1.25rem; }
+    .gap-x-4 { column-gap: 1rem; }
+    .gap-y-1\.5 { row-gap: 0.375rem; }
+
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+    .space-y-6 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.5rem; }
+
+    /* Tipografia */
+    .font-sans { font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; }
+    .font-mono { font-family: "Cascadia Mono", Consolas, "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-\[11px\] { font-size: 11px; line-height: 1rem; }
+    .text-\[10px\] { font-size: 10px; line-height: 0.875rem; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-medium { font-weight: 500; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-relaxed { line-height: 1.625; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    /* Cores de fundo e texto */
+    .bg-surface-950 { background-color: #090d16; }
+    .bg-surface-950\/90 { background-color: rgba(9, 13, 22, 0.9); }
+    .bg-surface-950\/80 { background-color: rgba(9, 13, 22, 0.8); }
+    .bg-surface-800 { background-color: #1a253b; }
+    .bg-\[\#070a12\] { background-color: #070a12; }
+    .bg-black\/70 { background-color: rgba(0, 0, 0, 0.7); }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-800\/90 { background-color: rgba(30, 41, 59, 0.9); }
+    .bg-sky-500 { background-color: #0ea5e9; }
+    .bg-sky-500\/15 { background-color: rgba(14, 165, 233, 0.15); }
+    .bg-sky-500\/10 { background-color: rgba(14, 165, 233, 0.1); }
+    .bg-sky-400 { background-color: #38bdf8; }
+    .bg-indigo-500 { background-color: #6366f1; }
+    .bg-indigo-500\/10 { background-color: rgba(99, 102, 241, 0.1); }
+    .bg-emerald-500 { background-color: #10b981; }
+    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
+    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.1); }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.1); }
+    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
+    .bg-violet-500\/10 { background-color: rgba(139, 92, 246, 0.1); }
+    .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.15); }
+    .bg-rose-500\/10 { background-color: rgba(244, 63, 94, 0.1); }
+    .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-from, #0ea5e9), var(--tw-gradient-to, #4f46e5)); }
+    .from-sky-500 { --tw-gradient-from: #0ea5e9; }
+    .to-indigo-600 { --tw-gradient-to: #4f46e5; }
+
+    .text-white { color: #ffffff; }
+    .text-slate-950 { color: #020617; }
+    .text-slate-100 { color: #f1f5f9; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-sky-100 { color: #e0f2fe; }
+    .text-sky-300 { color: #7dd3fc; }
+    .text-sky-400 { color: #38bdf8; }
+    .text-indigo-300 { color: #a5b4fc; }
+    .text-emerald-200 { color: #a7f3d0; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-400 { color: #fbbf24; }
+    .text-violet-300 { color: #c4b5fd; }
+    .text-rose-200 { color: #fecdd3; }
+    .text-rose-300 { color: #fda4af; }
+
+    /* Bordas, raios e sombras */
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border-width: 1px; }
+    .border-t { border-top-width: 1px; }
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-700\/90 { border-color: rgba(51, 65, 85, 0.9); }
+    .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
+    .border-slate-800 { border-color: #1e293b; }
+    .border-slate-800\/80 { border-color: rgba(30, 41, 59, 0.8); }
+    .border-sky-500\/30 { border-color: rgba(14, 165, 233, 0.3); }
+    .border-sky-500\/40 { border-color: rgba(14, 165, 233, 0.4); }
+    .border-sky-500\/25 { border-color: rgba(14, 165, 233, 0.25); }
+    .border-emerald-500\/25 { border-color: rgba(16, 185, 129, 0.25); }
+    .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.3); }
+    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.4); }
+    .border-amber-500\/25 { border-color: rgba(245, 158, 11, 0.25); }
+    .border-amber-500\/30 { border-color: rgba(245, 158, 11, 0.3); }
+    .border-violet-500\/25 { border-color: rgba(139, 92, 246, 0.25); }
+    .border-rose-500\/25 { border-color: rgba(244, 63, 94, 0.25); }
+    .border-rose-500\/30 { border-color: rgba(244, 63, 94, 0.3); }
+    .border-rose-500\/40 { border-color: rgba(244, 63, 94, 0.4); }
+    .border-indigo-500\/25 { border-color: rgba(99, 102, 241, 0.25); }
+
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.2); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.2); }
+    .shadow-black\/30 { --shadow-color: rgba(0, 0, 0, 0.3); }
+    .shadow-sky-500\/20 { box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.2); }
+    .backdrop-blur-sm { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+    /* Estados interativos */
+    .cursor-pointer { cursor: pointer; }
+    .transition { transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin { animation: spin 1s linear infinite; }
+    .hover\:bg-amber-400:hover { background-color: #fbbf24; }
+    .hover\:bg-amber-500\/25:hover { background-color: rgba(245, 158, 11, 0.25); }
+    .hover\:bg-emerald-400:hover { background-color: #34d399; }
+    .hover\:bg-sky-400:hover { background-color: #38bdf8; }
+    .hover\:bg-indigo-400:hover { background-color: #818cf8; }
+    .hover\:bg-emerald-500\/25:hover { background-color: rgba(16, 185, 129, 0.25); }
+    .hover\:bg-rose-500\/20:hover { background-color: rgba(244, 63, 94, 0.2); }
+    .hover\:bg-slate-700\/80:hover { background-color: rgba(51, 65, 85, 0.8); }
+    .hover\:bg-slate-700:hover { background-color: #334155; }
+    .hover\:text-white:hover { color: #ffffff; }
+    .hover\:text-slate-200:hover { color: #e2e8f0; }
+    .hover\:text-sky-400:hover { color: #38bdf8; }
+    .active\:scale-\[0\.98\]:active { transform: scale(0.98); }
+    .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+    .focus\:ring-2:focus { box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.6); }
+    .focus\:border-sky-500:focus { border-color: #0ea5e9; }
+    .disabled\:opacity-40:disabled { opacity: 0.4; }
+    .disabled\:cursor-not-allowed:disabled { cursor: not-allowed; }
+    ::selection { background-color: rgba(14, 165, 233, 0.3); color: #e0f2fe; }
+
+    /* Responsividade */
+    @media (min-width: 640px) {
+      .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .sm\:py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:w-44 { width: 11rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:col-span-5 { grid-column: span 5 / span 5; }
+      .md\:col-span-2 { grid-column: span 2 / span 2; }
+    }
+    @media (min-width: 1024px) {
+      .lg\:px-8 { padding-left: 2rem; padding-right: 2rem; }
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:items-center { align-items: center; }
+      .lg\:justify-between { justify-content: space-between; }
+      .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="bg-surface-950 text-slate-100 font-sans min-h-screen bg-grid-pattern antialiased selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- Container Principal -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- 1. Cabeçalho e Gerenciador de Perfis (Multi-console) -->
+    <header class="glass-card rounded-2xl p-5 sm:p-6 shadow-xl shadow-black/30">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <!-- Marca / Título -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">PS5 Homebrew Hub</h1>
+              <span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                Central de Serviços
+              </span>
+            </div>
+            <p class="text-sm text-slate-400 mt-0.5">
+              Gerenciador local de portas, dashboards web e comandos para <span class="text-slate-200">ProsperoMgr</span>, <span class="text-slate-200">kstuff-ng</span> e <span class="text-slate-200">nexHEN</span>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Botão de Teste de Serviços Web -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            id="btnTestWeb"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-medium text-sm transition active:scale-[0.98] cursor-pointer"
+          >
+            <svg id="iconTestWeb" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+            </svg>
+            <span id="labelTestWeb">Testar Serviços Web</span>
+          </button>
+          <button
+            id="btnOpenProfileModal"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-medium text-sm transition active:scale-[0.98] cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Perfis</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de seleção e edição rápida do perfil ativo -->
+      <div class="mt-5 pt-5 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label for="profileSelect" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+            Perfil Ativo (Multi-console)
+          </label>
+          <div class="flex items-center gap-2">
+            <select
+              id="profileSelect"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-slate-700/90 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60 focus:border-sky-500 transition"
+            ></select>
+            <button
+              id="btnEditCurrentProfile"
+              type="button"
+              title="Editar perfil selecionado"
+              class="p-2.5 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-300 border border-slate-700 transition cursor-pointer shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+              </svg>
+            </button>
+            <button
+              id="btnDeleteCurrentProfile"
+              type="button"
+              title="Excluir perfil selecionado"
+              class="p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-5">
+          <label for="quickIpInput" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+            IP do Console (edição rápida)
+          </label>
+          <input
+            id="quickIpInput"
+            type="text"
+            placeholder="192.168.1.100"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-slate-700/90 text-slate-100 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60 focus:border-sky-500 transition"
+          />
+        </div>
+
+        <div class="md:col-span-2">
+          <button
+            id="btnSaveQuickIp"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition active:scale-[0.98] cursor-pointer shadow-lg shadow-sky-500/20"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>Salvar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Nota discreta sobre CORS / Mixed Content -->
+      <p class="mt-3 text-xs text-slate-500 flex items-start gap-1.5">
+        <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+        </svg>
+        <span>
+          Nota: o teste de alcançabilidade usa <code class="font-mono text-slate-400">fetch</code> em modo <code class="font-mono text-slate-400">no-cors</code>. Dependendo da política de segurança do navegador (CORS, Private Network Access ou Mixed Content HTTPS→HTTP), um serviço online pode aparecer como "Sem resposta".
+        </span>
+      </p>
+    </header>
+
+    <!-- 2. Seção: Interfaces Web (Prospero Manager, nexHEN, Payload Manager & ShadowMountPlus) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          Interfaces Web
+        </h2>
+        <span class="text-xs font-mono text-slate-500" id="activeIpIndicator">Alvo: 192.168.1.100</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Card: Prospero Manager (7070) -->
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-5 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg font-bold text-white">Prospero Manager</h3>
+                  <span class="px-2 py-0.5 text-xs font-mono rounded-md bg-slate-800 text-sky-300 border border-slate-700">
+                    ProsperoMgr
+                  </span>
+                </div>
+                <p class="text-xs font-mono text-slate-400 mt-1">
+                  HTTP · Porta <span class="text-slate-200 font-semibold">7070</span>
+                </p>
+              </div>
+              <span
+                id="status-7070"
+                class="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-800/90 text-slate-400 border border-slate-700 shrink-0"
+              >
+                Não verificado
+              </span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Dashboard web all-in-one para gerenciar payloads, apps, plugins e recursos do PS5 diretamente pelo navegador.
+            </p>
+            <div class="px-3 py-2 rounded-xl bg-surface-950/80 border border-slate-800 font-mono text-xs text-sky-300 truncate" id="url-preview-7070">
+              http://192.168.1.100:7070
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              id="link-7070"
+              href="http://192.168.1.100:7070"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition active:scale-[0.98]"
+            >
+              <span>Abrir Dashboard</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+            </a>
+            <button
+              type="button"
+              data-copy-port="7070"
+              data-copy-type="http"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-medium text-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+              </svg>
+              <span>Copiar URL</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card: nexHEN Web Server (8080) -->
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-5 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg font-bold text-white">nexHEN Web Server</h3>
+                  <span class="px-2 py-0.5 text-xs font-mono rounded-md bg-slate-800 text-indigo-300 border border-slate-700">
+                    websrv-nxg
+                  </span>
+                </div>
+                <p class="text-xs font-mono text-slate-400 mt-1">
+                  HTTP · Porta <span class="text-slate-200 font-semibold">8080</span>
+                </p>
+              </div>
+              <span
+                id="status-8080"
+                class="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-800/90 text-slate-400 border border-slate-700 shrink-0"
+              >
+                Não verificado
+              </span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Servidor web integrado do nexHEN para acesso rápido a recursos locais e interface auxiliar do ecossistema.
+            </p>
+            <div class="px-3 py-2 rounded-xl bg-surface-950/80 border border-slate-800 font-mono text-xs text-indigo-300 truncate" id="url-preview-8080">
+              http://192.168.1.100:8080
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              id="link-8080"
+              href="http://192.168.1.100:8080"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-sm transition active:scale-[0.98]"
+            >
+              <span>Abrir Web Server</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+            </a>
+            <button
+              type="button"
+              data-copy-port="8080"
+              data-copy-type="http"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-medium text-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+              </svg>
+              <span>Copiar URL</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card: Payload Manager (8084) -->
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-5 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg font-bold text-white">Payload Manager</h3>
+                  <span class="px-2 py-0.5 text-xs font-mono rounded-md bg-slate-800 text-emerald-300 border border-slate-700">
+                    pldmgr
+                  </span>
+                </div>
+                <p class="text-xs font-mono text-slate-400 mt-1">
+                  HTTP · Porta <span class="text-slate-200 font-semibold">8084</span>
+                </p>
+              </div>
+              <span
+                id="status-8084"
+                class="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-800/90 text-slate-400 border border-slate-700 shrink-0"
+              >
+                Não verificado
+              </span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Gerenciador web para organizar, importar, atualizar e configurar sequência automática (Autoload) de payloads no PS5.
+            </p>
+            <div class="px-3 py-2 rounded-xl bg-surface-950/80 border border-slate-800 font-mono text-xs text-emerald-300 truncate" id="url-preview-8084">
+              http://192.168.1.100:8084
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              id="link-8084"
+              href="http://192.168.1.100:8084"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition active:scale-[0.98]"
+            >
+              <span>Abrir Payload Mgr</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+            </a>
+            <button
+              type="button"
+              data-copy-port="8084"
+              data-copy-type="http"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-medium text-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+              </svg>
+              <span>Copiar URL</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Card: ShadowMountPlus (10101) -->
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-5 transition">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg font-bold text-white">ShadowMountPlus</h3>
+                  <span class="px-2 py-0.5 text-xs font-mono rounded-md bg-slate-800 text-amber-300 border border-slate-700">
+                    ShadowMount+
+                  </span>
+                </div>
+                <p class="text-xs font-mono text-slate-400 mt-1">
+                  HTTP · Porta <span class="text-slate-200 font-semibold">10101</span>
+                </p>
+              </div>
+              <span
+                id="status-10101"
+                class="px-2.5 py-1 text-xs font-medium rounded-full bg-slate-800/90 text-slate-400 border border-slate-700 shrink-0"
+              >
+                Não verificado
+              </span>
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Auto-mounter de jogos (pastas, UFS, exFAT, PFS e containers) com painel web para gerenciar biblioteca e USB.
+            </p>
+            <div class="px-3 py-2 rounded-xl bg-surface-950/80 border border-slate-800 font-mono text-xs text-amber-300 truncate" id="url-preview-10101">
+              http://192.168.1.100:10101
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              id="link-10101"
+              href="http://192.168.1.100:10101"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition active:scale-[0.98]"
+            >
+              <span>Abrir ShadowMount+</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+            </a>
+            <button
+              type="button"
+              data-copy-port="10101"
+              data-copy-type="http"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-medium text-sm transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75" />
+              </svg>
+              <span>Copiar URL</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. Seção: Atualizações dos Pacotes (GitHub) -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            Atualizações dos Pacotes (GitHub)
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5" id="lastUpdateCheckLabel">
+            Requer internet apenas para consultar a API pública do GitHub.
+          </p>
+        </div>
+        <button
+          id="btnCheckUpdates"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-medium text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer shrink-0"
+        >
+          <svg id="iconCheckUpdates" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span id="labelCheckUpdates">Verificar Atualizações</span>
+        </button>
+      </div>
+
+      <div id="updatesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- 4. Seção: Serviços de Rede & Depuração (recolhida por padrão) -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            Serviços de Rede &amp; Depuração
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Portas avançadas do nexHEN + ELF Loader (FTP, ELF, Klog, Shell, GDB e RPC).
+          </p>
+        </div>
+
+        <button
+          id="btnToggleServices"
+          type="button"
+          aria-expanded="false"
+          aria-controls="servicesSectionBody"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer shrink-0"
+        >
+          <span id="labelToggleServices">Mostrar Serviços</span>
+          <svg id="iconToggleServices" class="w-4 h-4 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="servicesSectionBody" class="hidden pt-4 border-t border-slate-800/80">
+        <div id="servicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Renderizado via JS para manter tudo sincronizado com o IP ativo -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Seção: Gerador de Comandos de Terminal (recolhida por padrão) -->
+    <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            Gerador de Comandos de Terminal
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Opções avançadas de terminal (ELF Loader, Kernel Log, Shell e FTP).
+          </p>
+        </div>
+
+        <button
+          id="btnToggleTerminal"
+          type="button"
+          aria-expanded="false"
+          aria-controls="terminalSectionBody"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-800 hover:bg-slate-700/80 text-slate-200 border border-slate-700 font-medium text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer shrink-0"
+        >
+          <span id="labelToggleTerminal">Mostrar Comandos</span>
+          <svg id="iconToggleTerminal" class="w-4 h-4 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="terminalSectionBody" class="hidden space-y-5 pt-4 border-t border-slate-800/80">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p class="text-xs text-slate-400">
+            Snippets atualizados automaticamente com o IP do perfil ativo.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <!-- Nome do arquivo .elf opcional -->
+            <div class="flex items-center gap-2">
+              <label for="elfFilenameInput" class="text-xs text-slate-400 whitespace-nowrap">Arquivo .elf:</label>
+              <input
+                id="elfFilenameInput"
+                type="text"
+                value="kstuff-ng.elf"
+                placeholder="ex: ProsperoMgr.elf"
+                class="w-full sm:w-44 px-3 py-1.5 rounded-lg bg-surface-950 border border-slate-700 text-slate-100 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/60"
+              />
+            </div>
+
+            <!-- Seletor de OS -->
+            <div class="inline-flex p-1 rounded-xl bg-surface-950 border border-slate-800">
+              <button
+                type="button"
+                data-os="unix"
+                class="os-tab px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-sky-500 text-slate-950"
+              >
+                macOS / Linux
+              </button>
+              <button
+                type="button"
+                data-os="win"
+                class="os-tab px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-slate-400 hover:text-slate-200"
+              >
+                Windows (PowerShell)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blocos de código -->
+        <div id="snippetsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Rodapé discreto com links oficiais -->
+    <footer class="pt-2 pb-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>PS5 Homebrew Hub · Os perfis são salvos localmente no seu navegador (<code class="font-mono text-slate-400">localStorage</code>).</p>
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+        <a href="https://github.com/notmaj0r/ProsperoMgr" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">ProsperoMgr</a>
+        <a href="https://github.com/EchoStretch/kstuff-ng" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">kstuff-ng</a>
+        <a href="https://github.com/EchoStretch/kstuff" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">kstuff</a>
+        <a href="https://github.com/ItsJokerZz/nexHEN" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">nexHEN</a>
+        <a href="https://github.com/itsPLK/ps5-payload-manager" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">Payload Manager</a>
+        <a href="https://github.com/drakmor/ShadowMountPlus" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition">ShadowMountPlus</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Adicionar / Editar Perfil -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl w-full max-w-md p-6 shadow-2xl border border-slate-700/80 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-bold text-white">Novo Perfil</h3>
+        <button id="btnCloseModal" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="profileForm" class="space-y-4">
+        <input type="hidden" id="modalProfileId" />
+        <div>
+          <label for="modalProfileName" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+            Nome do Console / Perfil
+          </label>
+          <input
+            id="modalProfileName"
+            type="text"
+            required
+            placeholder="Ex: PS5 Principal, PS5 Sala..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60"
+          />
+        </div>
+        <div>
+          <label for="modalProfileIp" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1.5">
+            Endereço IP
+          </label>
+          <input
+            id="modalProfileIp"
+            type="text"
+            required
+            placeholder="192.168.1.100"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface-950 border border-slate-700 text-slate-100 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-sky-500/60"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            id="btnCancelModal"
+            class="px-4 py-2 rounded-xl bg-surface-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-semibold transition cursor-pointer"
+          >
+            Salvar Perfil
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Container de Toasts -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'ps5_homebrew_hub_state_v1';
+
+      function detectDefaultOs() {
+        const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+        return /Win/i.test(platform) ? 'win' : 'unix';
+      }
+
+      const DEFAULT_STATE = {
+        activeProfileId: 'ps5-principal',
+        activeOs: detectDefaultOs(),
+        elfFilename: 'kstuff-ng.elf',
+        showServicesSection: false,
+        showTerminalSection: false,
+        profiles: [
+          { id: 'ps5-principal', name: 'PS5 Principal', ip: '192.168.1.100' },
+        ],
+        repoUpdates: {},
+        seenVersions: {},
+        lastUpdateCheck: null,
+      };
+
+      const GITHUB_REPOS = [
+        { id: 'prosperomgr', name: 'ProsperoMgr', owner: 'notmaj0r', repo: 'ProsperoMgr' },
+        { id: 'kstuff-ng', name: 'kstuff-ng', owner: 'EchoStretch', repo: 'kstuff-ng' },
+        { id: 'kstuff', name: 'kstuff', owner: 'EchoStretch', repo: 'kstuff' },
+        { id: 'nexhen', name: 'nexHEN', owner: 'ItsJokerZz', repo: 'nexHEN' },
+        { id: 'pldmgr', name: 'Payload Manager', owner: 'itsPLK', repo: 'ps5-payload-manager' },
+        { id: 'shadowmountplus', name: 'ShadowMountPlus', owner: 'drakmor', repo: 'ShadowMountPlus' },
+      ];
+
+      const NETWORK_SERVICES = [
+        {
+          id: 'ftp',
+          name: 'FTP Server',
+          tag: 'ftpsrv-nxg',
+          port: 2121,
+          protocol: 'FTP',
+          description: 'Transferência de arquivos (PKGs, plugins, payloads).',
+          color: 'text-emerald-300',
+          badgeBg: 'bg-emerald-500/10 border-emerald-500/25',
+          openScheme: (ip, port) => `ftp://${ip}:${port}`,
+          openLabel: 'Abrir FTP',
+          copyAddress: (ip, port) => `ftp://${ip}:${port}`,
+          extraCopyLabel: 'Copiar Host:Porta',
+          extraCopyValue: (ip, port) => `${ip}:${port}`,
+        },
+        {
+          id: 'elfldr',
+          name: 'ELF Loader',
+          tag: 'elfldr-nxg',
+          port: 9021,
+          protocol: 'TCP',
+          description: 'Recebimento de payloads .elf (kstuff-ng, ProsperoMgr).',
+          color: 'text-sky-300',
+          badgeBg: 'bg-sky-500/10 border-sky-500/25',
+          copyAddress: (ip, port) => `${ip}:${port}`,
+        },
+        {
+          id: 'klog',
+          name: 'Kernel Log',
+          tag: 'klogsrv-nxg',
+          port: 3232,
+          protocol: 'TCP',
+          description: 'Visualização de logs do kernel em tempo real.',
+          color: 'text-amber-300',
+          badgeBg: 'bg-amber-500/10 border-amber-500/25',
+          copyAddress: (ip, port) => `${ip}:${port}`,
+        },
+        {
+          id: 'shell',
+          name: 'Shell Server',
+          tag: 'shsrv-nxg',
+          port: 2323,
+          protocol: 'Telnet / TCP',
+          description: 'Acesso remoto via Telnet / linha de comando.',
+          color: 'text-violet-300',
+          badgeBg: 'bg-violet-500/10 border-violet-500/25',
+          copyAddress: (ip, port) => `${ip}:${port}`,
+        },
+        {
+          id: 'gdb',
+          name: 'Debug Server',
+          tag: 'gdbsrv-nxg',
+          port: 2159,
+          protocol: 'GDB / TCP',
+          description: 'Depuração remota de processos e homebrews.',
+          color: 'text-rose-300',
+          badgeBg: 'bg-rose-500/10 border-rose-500/25',
+          copyAddress: (ip, port) => `${ip}:${port}`,
+        },
+        {
+          id: 'rpc',
+          name: 'Discord RPC',
+          tag: 'rpcsrv',
+          port: 8000,
+          protocol: 'HTTP / TCP',
+          description: 'Integração de status de jogo com o Discord.',
+          color: 'text-indigo-300',
+          badgeBg: 'bg-indigo-500/10 border-indigo-500/25',
+          copyAddress: (ip, port) => `${ip}:${port}`,
+        },
+      ];
+
+      let state = loadState();
+
+      // Elementos DOM
+      const elProfileSelect = document.getElementById('profileSelect');
+      const elQuickIpInput = document.getElementById('quickIpInput');
+      const elActiveIpIndicator = document.getElementById('activeIpIndicator');
+      const elBtnSaveQuickIp = document.getElementById('btnSaveQuickIp');
+      const elBtnTestWeb = document.getElementById('btnTestWeb');
+      const elLabelTestWeb = document.getElementById('labelTestWeb');
+      const elIconTestWeb = document.getElementById('iconTestWeb');
+      const elBtnDeleteCurrent = document.getElementById('btnDeleteCurrentProfile');
+      const elBtnEditCurrent = document.getElementById('btnEditCurrentProfile');
+      const elBtnOpenModal = document.getElementById('btnOpenProfileModal');
+      const elServicesGrid = document.getElementById('servicesGrid');
+      const elSnippetsContainer = document.getElementById('snippetsContainer');
+      const elElfFilenameInput = document.getElementById('elfFilenameInput');
+
+      // Modal
+      const elModal = document.getElementById('profileModal');
+      const elModalTitle = document.getElementById('modalTitle');
+      const elModalProfileId = document.getElementById('modalProfileId');
+      const elModalProfileName = document.getElementById('modalProfileName');
+      const elModalProfileIp = document.getElementById('modalProfileIp');
+      const elProfileForm = document.getElementById('profileForm');
+      const elBtnCloseModal = document.getElementById('btnCloseModal');
+      const elBtnCancelModal = document.getElementById('btnCancelModal');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.profiles) || parsed.profiles.length === 0) {
+            return structuredClone(DEFAULT_STATE);
+          }
+          return {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+          };
+        } catch {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Erro ao salvar no localStorage:', err);
+        }
+      }
+
+      function getActiveProfile() {
+        return state.profiles.find((p) => p.id === state.activeProfileId) || state.profiles[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeIp(ip) {
+        const cleaned = (ip || '')
+          .trim()
+          .replace(/^https?:\/\//i, '')
+          .replace(/\/+$/, '')
+          .replace(/[^a-zA-Z0-9.:_-]/g, '');
+        return cleaned || '192.168.1.100';
+      }
+
+      function isValidHost(host) {
+        const ipv4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+        const hostname = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+        return ipv4.test(host) || hostname.test(host);
+      }
+
+      function sanitizeElf(name) {
+        const clean = (name || '').trim().replace(/["'`\r\n]/g, '');
+        return clean || 'kstuff-ng.elf';
+      }
+
+      // Toast Notification
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        const colorClasses =
+          type === 'success'
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+            : type === 'error'
+            ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+            : 'bg-sky-500/15 border-sky-500/40 text-sky-200';
+
+        toast.className = `toast-enter pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl border backdrop-blur-md shadow-xl text-sm font-medium ${colorClasses}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 260);
+        }, 2400);
+      }
+
+      // Cópia com Clipboard API e fallback para ambientes restritos/iFrames
+      async function copyText(text, label = 'Copiado!') {
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(label, 'success');
+            return;
+          } catch {
+            // Segue para fallback
+          }
+        }
+
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast(label, 'success');
+          } else {
+            showToast('Não foi possível copiar automaticamente.', 'error');
+          }
+        } catch {
+          showToast('Não foi possível copiar automaticamente.', 'error');
+        }
+      }
+
+      function resetWebStatusBadges() {
+        [7070, 8080, 8084, 10101].forEach((port) => {
+          const badge = document.getElementById(`status-${port}`);
+          if (!badge) return;
+          badge.className =
+            'px-2.5 py-1 text-xs font-medium rounded-full bg-slate-800/90 text-slate-400 border border-slate-700 shrink-0';
+          badge.textContent = 'Não verificado';
+        });
+      }
+
+      async function checkWebPort(port, ip) {
+        const badge = document.getElementById(`status-${port}`);
+        if (!badge) return;
+
+        badge.className =
+          'px-2.5 py-1 text-xs font-medium rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0';
+        badge.textContent = 'Testando...';
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 2200);
+
+        try {
+          await fetch(`http://${ip}:${port}/`, {
+            method: 'GET',
+            mode: 'no-cors',
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
+          badge.className =
+            'px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+          badge.textContent = 'Alcançável';
+        } catch {
+          clearTimeout(timeoutId);
+          badge.className =
+            'px-2.5 py-1 text-xs font-medium rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0';
+          badge.textContent = 'Sem resposta';
+        }
+      }
+
+      async function testWebServices() {
+        const ip = sanitizeIp(getActiveProfile().ip);
+        elBtnTestWeb.disabled = true;
+        elLabelTestWeb.textContent = 'Verificando...';
+        elIconTestWeb.classList.add('animate-pulse');
+
+        await Promise.all([checkWebPort(7070, ip), checkWebPort(8080, ip), checkWebPort(8084, ip), checkWebPort(10101, ip)]);
+
+        elBtnTestWeb.disabled = false;
+        elLabelTestWeb.textContent = 'Testar Serviços Web';
+        elIconTestWeb.classList.remove('animate-pulse');
+        showToast('Verificação das portas web concluída.', 'info');
+      }
+
+      function renderProfiles() {
+        elProfileSelect.innerHTML = '';
+        state.profiles.forEach((profile) => {
+          const opt = document.createElement('option');
+          opt.value = profile.id;
+          opt.textContent = `${profile.name} (${profile.ip})`;
+          if (profile.id === state.activeProfileId) opt.selected = true;
+          elProfileSelect.appendChild(opt);
+        });
+
+        const active = getActiveProfile();
+        elQuickIpInput.value = active.ip;
+        elActiveIpIndicator.textContent = `Alvo: ${active.ip}`;
+        elBtnDeleteCurrent.disabled = state.profiles.length <= 1;
+      }
+
+      function renderWebCards() {
+        const ip = sanitizeIp(getActiveProfile().ip);
+        [7070, 8080, 8084, 10101].forEach((port) => {
+          const url = `http://${ip}:${port}`;
+          const linkEl = document.getElementById(`link-${port}`);
+          const previewEl = document.getElementById(`url-preview-${port}`);
+          if (linkEl) linkEl.href = url;
+          if (previewEl) previewEl.textContent = url;
+        });
+      }
+
+      function renderServicesGrid() {
+        const ip = sanitizeIp(getActiveProfile().ip);
+        elServicesGrid.innerHTML = NETWORK_SERVICES.map((svc) => {
+          const addr = escapeHtml(svc.copyAddress(ip, svc.port));
+          const openBtn = svc.openScheme
+            ? `<a href="${escapeHtml(svc.openScheme(ip, svc.port))}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">${escapeHtml(svc.openLabel)}</a>`
+            : '';
+          const extraBtn = svc.extraCopyLabel
+            ? `<button type="button" data-copy-raw="${escapeHtml(svc.extraCopyValue(ip, svc.port))}" data-copy-msg="Host:Porta copiado!" class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-surface-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-medium transition cursor-pointer">${escapeHtml(svc.extraCopyLabel)}</button>`
+            : '';
+
+          return `
+            <article class="glass-card rounded-2xl p-4 flex flex-col justify-between gap-4 transition">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-semibold text-white text-sm">${escapeHtml(svc.name)}</h3>
+                    <span class="font-mono text-[11px] text-slate-400">${escapeHtml(svc.tag)}</span>
+                  </div>
+                  <span class="px-2 py-0.5 text-xs font-mono font-semibold rounded-md border ${svc.badgeBg} ${svc.color}">
+                    :${svc.port}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(svc.description)}</p>
+                <div class="px-2.5 py-1.5 rounded-lg bg-surface-950/80 border border-slate-800 font-mono text-[11px] text-slate-300 flex items-center justify-between gap-2">
+                  <span class="truncate">${addr}</span>
+                  <span class="text-[10px] text-slate-500 uppercase shrink-0">${escapeHtml(svc.protocol)}</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${openBtn}
+                <button
+                  type="button"
+                  data-copy-raw="${addr}"
+                  data-copy-msg="${escapeHtml(svc.name)} copiado!"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-surface-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer"
+                >
+                  Copiar Endereço
+                </button>
+                ${extraBtn}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function getSnippets(ip, elfName, os) {
+        if (os === 'win') {
+          return [
+            {
+              title: 'Enviar payload .elf (ELF Loader :9021)',
+              desc: 'Envia o arquivo .elf via TcpClient no PowerShell.',
+              code: `$fs = [System.IO.File]::OpenRead(".\\${elfName}"); $client = [System.Net.Sockets.TcpClient]::new("${ip}", 9021); $stream = $client.GetStream(); try { $fs.CopyTo($stream) } finally { $fs.Dispose(); $stream.Dispose(); $client.Dispose() }`,
+            },
+            {
+              title: 'Acompanhar Kernel Log em tempo real (:3232)',
+              desc: 'Lê o stream TCP de logs do kernel do nexHEN.',
+              code: `$c = [System.Net.Sockets.TcpClient]::new("${ip}", 3232); $r = [System.IO.StreamReader]::new($c.GetStream()); try { while ($null -ne ($line = $r.ReadLine())) { $line } } finally { $r.Dispose(); $c.Dispose() }`,
+            },
+            {
+              title: 'Testar / Conectar ao Shell Server (:2323)',
+              desc: 'Verifica conectividade na porta ou abre via telnet.',
+              code: `Test-NetConnection -ComputerName ${ip} -Port 2323\n# Ou, se o cliente Telnet estiver ativo:\ntelnet ${ip} 2323`,
+            },
+            {
+              title: 'Conectar ao FTP Server (:2121)',
+              desc: 'Listagem via curl.exe ou URL para FileZilla / WinSCP.',
+              code: `curl.exe ftp://${ip}:2121/\n# Cliente FTP: ftp://${ip}:2121`,
+            },
+          ];
+        }
+
+        // macOS / Linux
+        return [
+          {
+            title: 'Enviar payload .elf (ELF Loader :9021)',
+            desc: 'Envia o payload usando netcat (nc).',
+            code: `nc -w 3 ${ip} 9021 < "${elfName}"`,
+          },
+          {
+            title: 'Acompanhar Kernel Log em tempo real (:3232)',
+            desc: 'Exibe os logs do kernel em tempo real no terminal.',
+            code: `nc ${ip} 3232`,
+          },
+          {
+            title: 'Conectar ao Shell Server (:2323)',
+            desc: 'Acesso remoto via Telnet ou netcat.',
+            code: `telnet ${ip} 2323\n# Alternativa:\nnc ${ip} 2323`,
+          },
+          {
+            title: 'Conectar ao FTP Server (:2121)',
+            desc: 'Acesso via curl, ftp ou cliente como Cyberduck / FileZilla.',
+            code: `curl ftp://${ip}:2121/\n# String de conexão: ftp://${ip}:2121`,
+          },
+        ];
+      }
+
+      function renderSnippets() {
+        const ip = sanitizeIp(getActiveProfile().ip);
+        const elfName = sanitizeElf(state.elfFilename);
+        const snippets = getSnippets(ip, elfName, state.activeOs);
+
+        document.querySelectorAll('.os-tab').forEach((btn) => {
+          const isActive = btn.dataset.os === state.activeOs;
+          btn.className = isActive
+            ? 'os-tab px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer bg-sky-500 text-slate-950'
+            : 'os-tab px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer text-slate-400 hover:text-slate-200';
+        });
+
+        elSnippetsContainer.innerHTML = snippets
+          .map(
+            (item, idx) => `
+            <div class="rounded-xl bg-surface-950/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-100">${item.title}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${item.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  data-snippet-idx="${idx}"
+                  class="px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-xs font-medium transition shrink-0 cursor-pointer"
+                >
+                  Copiar
+                </button>
+              </div>
+              <pre class="p-3 rounded-lg bg-[#070a12] border border-slate-800/80 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed"><code>${escapeHtml(item.code)}</code></pre>
+            </div>
+          `
+          )
+          .join('');
+
+        // Vincular botões de copiar snippets
+        elSnippetsContainer.querySelectorAll('[data-snippet-idx]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.snippetIdx);
+            copyText(snippets[idx].code, 'Comando copiado!');
+          });
+        });
+      }
+
+      const elUpdatesGrid = document.getElementById('updatesGrid');
+      const elBtnCheckUpdates = document.getElementById('btnCheckUpdates');
+      const elIconCheckUpdates = document.getElementById('iconCheckUpdates');
+      const elLabelCheckUpdates = document.getElementById('labelCheckUpdates');
+      const elLastUpdateCheckLabel = document.getElementById('lastUpdateCheckLabel');
+
+      let isCheckingUpdates = false;
+
+      function formatPtBrDate(iso) {
+        if (!iso) return '—';
+        try {
+          return new Intl.DateTimeFormat('pt-BR', {
+            dateStyle: 'short',
+            timeStyle: 'short',
+          }).format(new Date(iso));
+        } catch {
+          return iso;
+        }
+      }
+
+      async function fetchGithubJson(url) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+        try {
+          const res = await fetch(url, {
+            headers: { Accept: 'application/vnd.github+json' },
+            signal: controller.signal,
+          });
+          clearTimeout(timeoutId);
+          if (res.status === 403 || res.status === 429) {
+            const remaining = res.headers.get('X-RateLimit-Remaining');
+            if (remaining === '0' || res.status === 429) {
+              throw new Error('Limite da API do GitHub atingido. Tente mais tarde.');
+            }
+          }
+          return res;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          throw err;
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function extractReleaseAssets(rel) {
+        if (!rel || !Array.isArray(rel.assets)) return [];
+        return rel.assets
+          .filter((a) => /^https:\/\/github\.com\//.test(a.browser_download_url || ''))
+          .map((a) => ({
+            name: a.name || 'arquivo',
+            url: a.browser_download_url,
+            size: a.size || 0,
+          }));
+      }
+
+      async function fetchRepoLatest(item) {
+        const base = `https://api.github.com/repos/${item.owner}/${item.repo}`;
+        let res = await fetchGithubJson(`${base}/releases/latest`);
+
+        if (res.ok) {
+          const rel = await res.json();
+          return {
+            status: 'ok',
+            kind: rel.prerelease ? 'Pre-release' : 'Release',
+            version: rel.tag_name || rel.name || 'release',
+            date: rel.published_at || rel.created_at,
+            url: rel.html_url || `https://github.com/${item.owner}/${item.repo}/releases`,
+            assets: extractReleaseAssets(rel),
+          };
+        }
+
+        if (res.status === 404) {
+          res = await fetchGithubJson(`${base}/releases?per_page=1`);
+          if (res.ok) {
+            const list = await res.json();
+            if (Array.isArray(list) && list.length > 0) {
+              const rel = list[0];
+              return {
+                status: 'ok',
+                kind: rel.prerelease ? 'Pre-release' : 'Release',
+                version: rel.tag_name || rel.name || 'release',
+                date: rel.published_at || rel.created_at,
+                url: rel.html_url || `https://github.com/${item.owner}/${item.repo}/releases`,
+                assets: extractReleaseAssets(rel),
+              };
+            }
+          }
+
+          res = await fetchGithubJson(`${base}/commits?per_page=1`);
+          if (res.ok) {
+            const commits = await res.json();
+            if (Array.isArray(commits) && commits.length > 0) {
+              const c = commits[0];
+              return {
+                status: 'ok',
+                kind: 'Commit',
+                version: (c.sha || '').slice(0, 7) || 'head',
+                date: c.commit && c.commit.committer ? c.commit.committer.date : null,
+                url: c.html_url || `https://github.com/${item.owner}/${item.repo}`,
+                assets: [],
+              };
+            }
+          }
+        }
+
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      function renderUpdatesGrid() {
+        if (state.lastUpdateCheck) {
+          elLastUpdateCheckLabel.textContent = `Última verificação: ${formatPtBrDate(state.lastUpdateCheck)} · Cache salvo localmente.`;
+        } else {
+          elLastUpdateCheckLabel.textContent = 'Requer internet apenas para consultar a API pública do GitHub.';
+        }
+
+        elUpdatesGrid.innerHTML = GITHUB_REPOS.map((item) => {
+          const info = (state.repoUpdates && state.repoUpdates[item.id]) || null;
+          const seen = (state.seenVersions && state.seenVersions[item.id]) || null;
+          const repoUrl = `https://github.com/${item.owner}/${item.repo}`;
+
+          let badgeHtml = `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-800/90 text-slate-400 border border-slate-700 shrink-0">Não verificado</span>`;
+          let bodyHtml = `<p class="text-xs text-slate-500">Clique em "Verificar Atualizações" para consultar.</p>`;
+          let targetUrl = repoUrl;
+          let markBtnHtml = '';
+          let downloadHtml = '';
+
+          if (isCheckingUpdates) {
+            badgeHtml = `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">Verificando...</span>`;
+          } else if (info && info.status === 'error') {
+            badgeHtml = `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">Offline / Erro</span>`;
+            bodyHtml = `<p class="text-xs text-rose-300">${escapeHtml(info.message || 'Falha ao consultar GitHub.')}</p>`;
+          } else if (info && info.status === 'ok') {
+            const safeUrl = /^https:\/\/github\.com\//.test(info.url || '') ? info.url : repoUrl;
+            targetUrl = safeUrl;
+
+            const isSeen = seen && seen === info.version;
+            const isNew = seen && seen !== info.version;
+
+            if (isSeen) {
+              badgeHtml = `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">Em dia</span>`;
+            } else if (isNew) {
+              badgeHtml = `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Nova versão!</span>`;
+            } else {
+              badgeHtml = `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">Disponível</span>`;
+            }
+
+            bodyHtml = `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="text-slate-400">${escapeHtml(info.kind || 'Versão')}:</span>
+                  <span class="font-mono font-semibold text-sky-300 truncate">${escapeHtml(info.version)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                  <span>Publicado:</span>
+                  <span>${escapeHtml(formatPtBrDate(info.date))}</span>
+                </div>
+              </div>
+            `;
+
+            const assets = Array.isArray(info.assets) ? info.assets : [];
+            if (assets.length === 1) {
+              const a = assets[0];
+              const sizeStr = formatBytes(a.size);
+              const label = sizeStr ? `Baixar (${a.name} · ${sizeStr})` : `Baixar (${a.name})`;
+              downloadHtml = `
+                <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(a.name)}" title="${escapeHtml(label)}" class="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition truncate">
+                  <span class="truncate">${escapeHtml(label)}</span>
+                </a>
+              `;
+            } else if (assets.length > 1) {
+              const first = assets[0];
+              const optionsHtml = assets
+                .map((a) => {
+                  const sizeStr = formatBytes(a.size);
+                  const optLabel = sizeStr ? `${a.name} (${sizeStr})` : a.name;
+                  return `<option value="${escapeHtml(a.url)}" data-filename="${escapeHtml(a.name)}">${escapeHtml(optLabel)}</option>`;
+                })
+                .join('');
+              downloadHtml = `
+                <div class="flex items-center gap-1.5 w-full">
+                  <select data-asset-select="${escapeHtml(item.id)}" class="flex-1 min-w-0 px-2 py-1.5 rounded-lg bg-surface-950 border border-slate-700 text-slate-200 font-mono text-[11px] focus:outline-none focus:ring-2 focus:border-sky-500">
+                    ${optionsHtml}
+                  </select>
+                  <a data-asset-download="${escapeHtml(item.id)}" href="${escapeHtml(first.url)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(first.name)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition shrink-0">
+                    Baixar
+                  </a>
+                </div>
+              `;
+            }
+
+            if (!isSeen) {
+              markBtnHtml = `<button type="button" data-mark-seen="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer">Marcar visto</button>`;
+            }
+          }
+
+          return `
+            <article class="rounded-xl bg-surface-950/90 border border-slate-800 p-4 flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h3 class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</h3>
+                    <p class="text-[11px] font-mono text-slate-500 truncate">${escapeHtml(item.owner)}/${escapeHtml(item.repo)}</p>
+                  </div>
+                  ${badgeHtml}
+                </div>
+                ${bodyHtml}
+              </div>
+              <div class="space-y-2 pt-1">
+                ${downloadHtml}
+                <div class="flex flex-wrap items-center gap-2">
+                  <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-medium transition">
+                    Abrir no GitHub
+                  </a>
+                  ${markBtnHtml}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function checkAllUpdates() {
+        if (isCheckingUpdates) return;
+        isCheckingUpdates = true;
+        elBtnCheckUpdates.disabled = true;
+        elLabelCheckUpdates.textContent = 'Verificando...';
+        elIconCheckUpdates.classList.add('animate-spin');
+        renderUpdatesGrid();
+
+        state.repoUpdates = state.repoUpdates || {};
+        let hasError = false;
+
+        await Promise.all(
+          GITHUB_REPOS.map(async (item) => {
+            try {
+              state.repoUpdates[item.id] = await fetchRepoLatest(item);
+            } catch (err) {
+              hasError = true;
+              state.repoUpdates[item.id] = {
+                status: 'error',
+                message: err && err.name === 'AbortError' ? 'Tempo esgotado.' : (err && err.message) || 'Sem conexão.',
+              };
+            }
+          })
+        );
+
+        state.lastUpdateCheck = new Date().toISOString();
+        saveState();
+
+        isCheckingUpdates = false;
+        elBtnCheckUpdates.disabled = false;
+        elLabelCheckUpdates.textContent = 'Verificar Atualizações';
+        elIconCheckUpdates.classList.remove('animate-spin');
+        renderUpdatesGrid();
+
+        if (hasError) {
+          showToast('Alguns repositórios não responderam (offline ou limite da API).', 'error');
+        } else {
+          showToast('Atualizações verificadas no GitHub!', 'success');
+        }
+      }
+
+      const elBtnToggleServices = document.getElementById('btnToggleServices');
+      const elLabelToggleServices = document.getElementById('labelToggleServices');
+      const elIconToggleServices = document.getElementById('iconToggleServices');
+      const elServicesSectionBody = document.getElementById('servicesSectionBody');
+
+      const elBtnToggleTerminal = document.getElementById('btnToggleTerminal');
+      const elLabelToggleTerminal = document.getElementById('labelToggleTerminal');
+      const elIconToggleTerminal = document.getElementById('iconToggleTerminal');
+      const elTerminalSectionBody = document.getElementById('terminalSectionBody');
+
+      function renderServicesVisibility() {
+        const isOpen = Boolean(state.showServicesSection);
+        elServicesSectionBody.classList.toggle('hidden', !isOpen);
+        elBtnToggleServices.setAttribute('aria-expanded', String(isOpen));
+        elLabelToggleServices.textContent = isOpen ? 'Ocultar Serviços' : 'Mostrar Serviços';
+        elIconToggleServices.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      function renderTerminalVisibility() {
+        const isOpen = Boolean(state.showTerminalSection);
+        elTerminalSectionBody.classList.toggle('hidden', !isOpen);
+        elBtnToggleTerminal.setAttribute('aria-expanded', String(isOpen));
+        elLabelToggleTerminal.textContent = isOpen ? 'Ocultar Comandos' : 'Mostrar Comandos';
+        elIconToggleTerminal.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      function renderAll() {
+        renderProfiles();
+        renderWebCards();
+        renderServicesGrid();
+        renderServicesVisibility();
+        renderSnippets();
+        renderTerminalVisibility();
+        renderUpdatesGrid();
+      }
+
+      // Modal helpers
+      function openModal(mode, profile = null) {
+        if (mode === 'edit' && profile) {
+          elModalTitle.textContent = 'Editar Perfil';
+          elModalProfileId.value = profile.id;
+          elModalProfileName.value = profile.name;
+          elModalProfileIp.value = profile.ip;
+        } else {
+          elModalTitle.textContent = 'Novo Perfil';
+          elModalProfileId.value = '';
+          elModalProfileName.value = '';
+          elModalProfileIp.value = '192.168.1.';
+        }
+        elModal.classList.remove('hidden');
+        elModal.classList.add('flex');
+        elModalProfileName.focus();
+      }
+
+      function closeModal() {
+        elModal.classList.add('hidden');
+        elModal.classList.remove('flex');
+      }
+
+      // Eventos
+      elProfileSelect.addEventListener('change', (e) => {
+        state.activeProfileId = e.target.value;
+        saveState();
+        resetWebStatusBadges();
+        renderAll();
+        showToast(`Perfil ativo: ${getActiveProfile().name}`, 'info');
+      });
+
+      elBtnSaveQuickIp.addEventListener('click', () => {
+        const newIp = sanitizeIp(elQuickIpInput.value);
+        if (!isValidHost(newIp)) {
+          showToast('Informe um IP ou hostname válido (ex: 192.168.1.100).', 'error');
+          elQuickIpInput.focus();
+          return;
+        }
+        const active = getActiveProfile();
+        active.ip = newIp;
+        saveState();
+        resetWebStatusBadges();
+        renderAll();
+        showToast(`IP salvo: ${newIp}`, 'success');
+      });
+
+      elQuickIpInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          elBtnSaveQuickIp.click();
+        }
+      });
+
+      elBtnTestWeb.addEventListener('click', testWebServices);
+
+      elBtnOpenModal.addEventListener('click', () => openModal('new'));
+      elBtnEditCurrent.addEventListener('click', () => openModal('edit', getActiveProfile()));
+      elBtnCloseModal.addEventListener('click', closeModal);
+      elBtnCancelModal.addEventListener('click', closeModal);
+
+      elModal.addEventListener('click', (e) => {
+        if (e.target === elModal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !elModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      elProfileForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = elModalProfileId.value;
+        const name = elModalProfileName.value.trim();
+        const ip = sanitizeIp(elModalProfileIp.value);
+
+        if (!name) return;
+        if (!isValidHost(ip)) {
+          showToast('Informe um IP ou hostname válido (ex: 192.168.1.100).', 'error');
+          elModalProfileIp.focus();
+          return;
+        }
+
+        if (id) {
+          const target = state.profiles.find((p) => p.id === id);
+          if (target) {
+            target.name = name;
+            target.ip = ip;
+          }
+          showToast('Perfil atualizado!', 'success');
+        } else {
+          const newId = 'profile-' + Date.now();
+          state.profiles.push({ id: newId, name, ip });
+          state.activeProfileId = newId;
+          showToast('Novo perfil adicionado!', 'success');
+        }
+
+        saveState();
+        closeModal();
+        resetWebStatusBadges();
+        renderAll();
+      });
+
+      elBtnDeleteCurrent.addEventListener('click', () => {
+        if (state.profiles.length <= 1) return;
+        const active = getActiveProfile();
+        state.profiles = state.profiles.filter((p) => p.id !== active.id);
+        state.activeProfileId = state.profiles[0].id;
+        saveState();
+        resetWebStatusBadges();
+        renderAll();
+        showToast(`Perfil "${active.name}" removido.`, 'info');
+      });
+
+      // Delegação para copiar URLs e endereços dos cards
+      document.body.addEventListener('click', (e) => {
+        const copyPortBtn = e.target.closest('[data-copy-port]');
+        if (copyPortBtn) {
+          const port = copyPortBtn.dataset.copyPort;
+          const type = copyPortBtn.dataset.copyType || 'http';
+          const ip = sanitizeIp(getActiveProfile().ip);
+          copyText(`${type}://${ip}:${port}`, `URL da porta ${port} copiada!`);
+          return;
+        }
+
+        const copyRawBtn = e.target.closest('[data-copy-raw]');
+        if (copyRawBtn) {
+          copyText(copyRawBtn.dataset.copyRaw, copyRawBtn.dataset.copyMsg || 'Copiado!');
+        }
+      });
+
+      // Seletor de OS dos snippets
+      document.querySelectorAll('.os-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeOs = btn.dataset.os;
+          saveState();
+          renderSnippets();
+        });
+      });
+
+      // Campo de nome do arquivo .elf
+      elElfFilenameInput.value = state.elfFilename || 'kstuff-ng.elf';
+      elElfFilenameInput.addEventListener('input', (e) => {
+        state.elfFilename = e.target.value;
+        saveState();
+        renderSnippets();
+      });
+
+      elBtnCheckUpdates.addEventListener('click', checkAllUpdates);
+
+      elUpdatesGrid.addEventListener('change', (e) => {
+        const select = e.target.closest('[data-asset-select]');
+        if (!select) return;
+        const repoId = select.dataset.assetSelect;
+        const downloadLink = elUpdatesGrid.querySelector(`[data-asset-download="${CSS.escape(repoId)}"]`);
+        const selectedOption = select.options[select.selectedIndex];
+        if (downloadLink && selectedOption) {
+          downloadLink.href = selectedOption.value;
+          downloadLink.setAttribute('download', selectedOption.dataset.filename || 'arquivo');
+        }
+      });
+
+      elUpdatesGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mark-seen]');
+        if (!btn) return;
+        const repoId = btn.dataset.markSeen;
+        const info = state.repoUpdates && state.repoUpdates[repoId];
+        if (info && info.status === 'ok' && info.version) {
+          state.seenVersions = state.seenVersions || {};
+          state.seenVersions[repoId] = info.version;
+          saveState();
+          renderUpdatesGrid();
+          showToast(`Versão ${info.version} marcada como vista.`, 'success');
+        }
+      });
+
+      elBtnToggleServices.addEventListener('click', () => {
+        state.showServicesSection = !state.showServicesSection;
+        saveState();
+        renderServicesVisibility();
+      });
+
+      elBtnToggleTerminal.addEventListener('click', () => {
+        state.showTerminalSection = !state.showTerminalSection;
+        saveState();
+        renderTerminalVisibility();
+      });
+
+      // Inicialização
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
