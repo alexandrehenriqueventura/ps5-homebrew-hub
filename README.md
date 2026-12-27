@@ -20,7 +20,7 @@ Baixe o pacote completo compactado com os 3 arquivos prontos para uso:
 ## Capturas de Tela
 
 ### Painel Principal & Interfaces Web
-![Painel Principal e Interfaces Web](./assets/hub-interfaces-web.jpg)
+![Painel Principal e Interfaces Web](./assets/hub-painel-principal.jpg)
 
 ### Atualizações dos Pacotes (GitHub)
 ![Atualizações dos Pacotes no GitHub](./assets/hub-atualizacoes-github.jpg)
