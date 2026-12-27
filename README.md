@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/icon.svg" alt="PS5 Homebrew Hub" width="120" />
+</p>
+
 # PS5 Homebrew Hub — Central de Serviços
 
 Painel web local em **arquivo único HTML** (100% autônomo e compatível com uso offline) acompanhado de um **sincronizador PowerShell para Windows** para gerenciar interfaces web, serviços de rede/depuração, comandos de terminal e atualizações de pacotes do ecossistema **PS5 Homebrew**.
