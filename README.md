@@ -17,6 +17,16 @@ Baixe o pacote completo compactado com os 3 arquivos prontos para uso:
 
 ---
 
+## Capturas de Tela
+
+### Painel Principal & Interfaces Web
+![Painel Principal e Interfaces Web](./assets/hub-interfaces-web.jpg)
+
+### Atualizações dos Pacotes (GitHub)
+![Atualizações dos Pacotes no GitHub](./assets/hub-atualizacoes-github.jpg)
+
+---
+
 ## Funcionalidades do Painel HTML
 
 - **Multi-console (`localStorage`):** Salve múltiplos perfis de PS5, edite o IP rapidamente ou gerencie perfis pelo modal.
