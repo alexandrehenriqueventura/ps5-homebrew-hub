@@ -10,7 +10,7 @@ Painel web local em **arquivo único HTML** (100% autônomo e compatível com us
 
 ## Download Rápido
 
-Baixe o pacote completo compactado com os 3 arquivos prontos para uso:
+Baixe o pacote completo compactado com os 5 arquivos prontos para uso:
 
 - **[`ps5-homebrew-hub.zip`](./ps5-homebrew-hub.zip)** *(ou acesse a aba [Releases](https://github.com/alexandrehenriqueventura/ps5-homebrew-hub/releases/latest))*
 
@@ -43,7 +43,7 @@ Baixe o pacote completo compactado com os 3 arquivos prontos para uso:
   | **nexHEN Web Server** | `websrv-nxg` | `8080` | Servidor web integrado do nexHEN |
   | **Payload Manager** | `pldmgr` | `8084` | Gerenciador web de payloads e sequência Autoload |
   | **ShadowMountPlus** | `ShadowMount+` | `10101` | Auto-mounter de jogos com painel de biblioteca e USB |
-- **Atualizações dos Pacotes (GitHub):** Consulta a API pública do GitHub para os repositórios oficiais, exibe a versão/release mais recente, permite baixar os arquivos diretamente e marcar versões vistas.
+- **Atualizações dos Pacotes (GitHub):** Consulta a API pública do GitHub para os repositórios oficiais, exibe a versão/release mais recente, permite baixar os arquivos diretamente, marcar versões vistas e usar o botão **Sincronizar Pastas** (quando aberto via `iniciar-hub.bat`) para baixar tudo direto para `Downloads\PS5-Homebrew\`.
 - **Serviços de Rede & Depuração** *(seção recolhida por padrão)*:
   - `ftpsrv-nxg` (`:2121`), `elfldr-nxg` (`:9021`), `klogsrv-nxg` (`:3232`), `shsrv-nxg` (`:2323`), `gdbsrv-nxg` (`:2159`) e `rpcsrv` (`:8000`).
 - **Gerador de Comandos de Terminal** *(seção recolhida por padrão)*:
