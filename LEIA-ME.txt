@@ -4,15 +4,23 @@ PS5 HOMEBREW HUB — GUIA RÁPIDO PARA WINDOWS
 
 O que você precisa manter junto (na mesma pasta):
 1. PS5 Homebrew Hub — Central de Serviços.html  (Painel web)
-2. ps5-hub-sync.ps1                              (Baixador/atualizador automático)
+2. iniciar-hub.bat                               (Atalho 1-clique no Windows)
+3. ps5-hub-server.ps1                            (Servidor local p/ botão Sincronizar Pastas)
+4. ps5-hub-sync.ps1                              (Baixador/atualizador via terminal)
 
 ------------------------------------------------------------
 PARTE 1: USANDO O PAINEL (PS5 Homebrew Hub)
 ------------------------------------------------------------
-1. Dê um duplo clique no arquivo:
-   "PS5 Homebrew Hub — Central de Serviços.html"
-   Ele abrirá direto no seu navegador (Chrome, Edge, etc.) e
-   funciona mesmo sem internet.
+- MODO COMPLETO NO WINDOWS (RECOMENDADO):
+  Dê um duplo clique em "iniciar-hub.bat".
+  Ele abre o painel no navegador via http://localhost e ativa
+  o botão "Sincronizar Pastas" dentro da própria página web!
+
+- MODO SIMPLES (SEM SERVIDOR / OFFLINE):
+  Dê um duplo clique direto no arquivo:
+  "PS5 Homebrew Hub — Central de Serviços.html"
+  Ele abrirá direto no seu navegador (Chrome, Edge, etc.) e
+  funciona mesmo sem internet.
 
 2. No topo da tela, informe o IP do seu PS5 na rede local
    (ex: 192.168.1.100) e clique em "Salvar".

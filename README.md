@@ -15,9 +15,11 @@ Baixe o pacote completo compactado com os 3 arquivos prontos para uso:
 - **[`ps5-homebrew-hub.zip`](./ps5-homebrew-hub.zip)** *(ou acesse a aba [Releases](https://github.com/alexandrehenriqueventura/ps5-homebrew-hub/releases/latest))*
 
 ### Conteúdo do pacote
-1. **`PS5 Homebrew Hub — Central de Serviços.html`** — Painel principal *dark mode* em arquivo único (sem dependências externas).
-2. **`ps5-hub-sync.ps1`** — Script para Windows que cria `Downloads\PS5-Homebrew\`, compara as versões locais com o GitHub e baixa apenas o que estiver faltando ou desatualizado.
-3. **`LEIA-ME.txt`** — Guia passo a passo simplificado para enviar junto ou usar em outro PC Windows.
+1. **`PS5 Homebrew Hub — Central de Serviços.html`** — Painel principal *dark mode* em arquivo único (funciona via `file://` ou `localhost`).
+2. **`iniciar-hub.bat`** — Atalho de 1 clique no Windows que inicia o servidor local e abre o painel com o botão **Sincronizar Pastas** ativo.
+3. **`ps5-hub-server.ps1`** — Servidor HTTP local em PowerShell nativo (`HttpListener`) que atende ao botão **Sincronizar Pastas** do painel.
+4. **`ps5-hub-sync.ps1`** — Script avulso para terminal Windows que cria `Downloads\PS5-Homebrew\`, compara as versões locais com o GitHub e baixa as atualizações.
+5. **`LEIA-ME.txt`** — Guia passo a passo simplificado para enviar junto ou usar em outro PC Windows.
 
 ---
 
@@ -52,9 +54,12 @@ Baixe o pacote completo compactado com os 3 arquivos prontos para uso:
 ## Como Usar no Windows
 
 ### 1. Abrir o Painel
-1. Extraia o arquivo `ps5-homebrew-hub.zip`.
-2. Dê um duplo clique em **`PS5 Homebrew Hub — Central de Serviços.html`**.
-3. Informe o IP do PS5 na sua rede local (ex.: `192.168.1.100`) e clique em **Salvar**.
+- **Modo completo (com botão "Sincronizar Pastas" ativo):**
+  1. Extraia o arquivo `ps5-homebrew-hub.zip`.
+  2. Dê um duplo clique em **`iniciar-hub.bat`** (abre o painel em `http://localhost:8765`).
+  3. Na seção de Atualizações, clique em **`Sincronizar Pastas`** para checar o GitHub e baixar direto para `Downloads\PS5-Homebrew\`.
+- **Modo simples / offline:** Dê um duplo clique direto em **`PS5 Homebrew Hub — Central de Serviços.html`**.
+- Em seguida, informe o IP do PS5 na sua rede local (ex.: `192.168.1.100`) e clique em **Salvar**.
 
 ### 2. Sincronizar Pacotes na Pasta `Downloads` (`ps5-hub-sync.ps1`)
 O script cria a pasta `Downloads\PS5-Homebrew\` com subpastas individuais, verifica `.version.json` e o tamanho dos arquivos locais contra o GitHub e baixa apenas as atualizações.

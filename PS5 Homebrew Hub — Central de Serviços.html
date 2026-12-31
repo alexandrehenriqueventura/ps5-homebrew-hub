@@ -717,16 +717,29 @@
             Requer internet apenas para consultar a API pública do GitHub.
           </p>
         </div>
-        <button
-          id="btnCheckUpdates"
-          type="button"
-          class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-medium text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer shrink-0"
-        >
-          <svg id="iconCheckUpdates" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-          <span id="labelCheckUpdates">Verificar Atualizações</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            id="btnCheckUpdates"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-medium text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer shrink-0"
+          >
+            <svg id="iconCheckUpdates" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span id="labelCheckUpdates">Verificar Atualizações</span>
+          </button>
+          <button
+            id="btnSyncFolders"
+            type="button"
+            title="Baixa novidades direto para Downloads/PS5-Homebrew quando aberto via iniciar-hub.bat"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-medium text-xs sm:text-sm transition active:scale-[0.98] cursor-pointer shrink-0"
+          >
+            <svg id="iconSyncFolders" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span id="labelSyncFolders">Sincronizar Pastas</span>
+          </button>
+        </div>
       </div>
 
       <div id="updatesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1655,6 +1668,70 @@
         }
       }
 
+      const elBtnSyncFolders = document.getElementById('btnSyncFolders');
+      const elIconSyncFolders = document.getElementById('iconSyncFolders');
+      const elLabelSyncFolders = document.getElementById('labelSyncFolders');
+
+      async function syncLocalFolders() {
+        if (window.location.protocol === 'file:') {
+          showToast('Abra o painel pelo iniciar-hub.bat para sincronizar direto nas pastas.', 'info');
+          return;
+        }
+        if (isCheckingUpdates) return;
+
+        isCheckingUpdates = true;
+        elBtnCheckUpdates.disabled = true;
+        elBtnSyncFolders.disabled = true;
+        elLabelSyncFolders.textContent = 'Sincronizando...';
+        elIconSyncFolders.classList.add('animate-pulse');
+        renderUpdatesGrid();
+
+        try {
+          const res = await fetch('/api/sync', { method: 'POST' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const payload = await res.json();
+
+          state.repoUpdates = state.repoUpdates || {};
+          state.seenVersions = state.seenVersions || {};
+
+          if (Array.isArray(payload.results)) {
+            payload.results.forEach((r) => {
+              const repoItem = GITHUB_REPOS.find((g) => g.id.toLowerCase() === String(r.id || '').toLowerCase());
+              const key = repoItem ? repoItem.id : r.id;
+              if (r.status === 'error') {
+                state.repoUpdates[key] = { status: 'error', message: r.message || 'Erro ao sincronizar.' };
+              } else {
+                state.repoUpdates[key] = {
+                  status: 'ok',
+                  kind: r.kind || 'Release',
+                  version: r.version,
+                  date: r.date || new Date().toISOString(),
+                  url: r.url,
+                  assets: Array.isArray(r.assets) ? r.assets : [],
+                };
+                if (r.version) {
+                  state.seenVersions[key] = r.version;
+                }
+              }
+            });
+          }
+
+          state.lastUpdateCheck = new Date().toISOString();
+          saveState();
+          const s = payload.summary || {};
+          showToast(`Pastas sincronizadas (${s.updated || 0} atualizado(s), ${s.upToDate || 0} em dia).`, s.errors ? 'error' : 'success');
+        } catch (err) {
+          showToast('Servidor local não encontrado. Abra via iniciar-hub.bat.', 'error');
+        } finally {
+          isCheckingUpdates = false;
+          elBtnCheckUpdates.disabled = false;
+          elBtnSyncFolders.disabled = false;
+          elLabelSyncFolders.textContent = 'Sincronizar Pastas';
+          elIconSyncFolders.classList.remove('animate-pulse');
+          renderUpdatesGrid();
+        }
+      }
+
       const elBtnToggleServices = document.getElementById('btnToggleServices');
       const elLabelToggleServices = document.getElementById('labelToggleServices');
       const elIconToggleServices = document.getElementById('iconToggleServices');
@@ -1841,6 +1918,7 @@
       });
 
       elBtnCheckUpdates.addEventListener('click', checkAllUpdates);
+      elBtnSyncFolders.addEventListener('click', syncLocalFolders);
 
       elUpdatesGrid.addEventListener('change', (e) => {
         const select = e.target.closest('[data-asset-select]');
